@@ -1,4 +1,6 @@
 import tkinter as tk
+import os
+from PIL import Image, ImageTk
 
 ventana = tk.Tk()
 ventana.title("EcoQuiz")
@@ -8,20 +10,80 @@ alto = ventana.winfo_screenheight()
 
 ventana.geometry(f"{ancho}x{alto}+0+0")
 
-
-label = tk.Label(
-    ventana,
-    text="Bienvenido al EcoQuiz",
-    font=("Arial", 24)
+CARPETA_IMAGENES = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "imagenes"
 )
-label.pack(pady=20)
 
-label2 = tk.Label(
-    ventana,
-    text="¿Quieres iniciarlo?",
-    font=("Arial", 16)
-)
-label2.pack(pady=10)
+imagenes_tk = {}
+
+def cargar_imagen(nombre, ancho, alto):
+
+    ruta = os.path.join(CARPETA_IMAGENES, nombre)
+
+    imagen = Image.open(ruta).convert("RGBA")
+
+    imagen.thumbnail(
+        (ancho, alto),
+        Image.Resampling.LANCZOS
+    )
+
+    return ImageTk.PhotoImage(imagen)
+
+
+def limpiar_pantalla():
+
+    for elemento in ventana.winfo_children():
+        elemento.destroy()
+
+    imagenes_tk.clear()
+
+def mostrar_inicio():
+
+    limpiar_pantalla()
+
+    titulo = tk.Label(
+        ventana,
+        text="Bienvenido al EcoQuiz",
+        font=("Arial", 28),
+        bg="#F4F4F4"
+    )
+    titulo.pack(pady=15)
+
+    imagen = cargar_imagen(
+        "menu_inicio.png",
+        450,
+        320
+    )
+
+    imagenes_tk["inicio"] = imagen
+
+    tk.Label(
+        ventana,
+        image=imagen,
+        bg="#F4F4F4"
+    ).pack(pady=10)
+
+    tk.Label(
+        ventana,
+        text="¿Quieres iniciarlo?",
+        font=("Arial", 18),
+        bg="#F4F4F4"
+    ).pack(pady=10)
+
+    tk.Button(
+        ventana,
+        text="Iniciar",
+        font=("Arial", 16),
+        command=iniciar
+    ).pack(pady=10)
+
+    tk.Button(
+        ventana,
+        text="Cerrar",
+        font=("Arial", 16),
+        command=ventana.destroy
+    ).pack(pady=10)
 
 preguntas = [
     {
@@ -140,10 +202,11 @@ numero_pregunta = 0
 puntos = 0
 
 def iniciar():
-    label.destroy()
-    label2.destroy()
-    boton_si.destroy()
-    boton_no.destroy()
+
+    global numero_pregunta, puntos
+
+    numero_pregunta = 0
+    puntos = 0
 
     mostrar_pregunta()
 
@@ -174,53 +237,93 @@ def mostrar_pregunta():
         opcion.pack(pady=10)
 
 def verificar(respuesta):
+
     global puntos
 
-    for elemento in ventana.winfo_children():
-        elemento.destroy()
+    limpiar_pantalla()
 
-    if respuesta == preguntas[numero_pregunta]["correcta"]:
+    datos = preguntas[numero_pregunta]
+
+    if respuesta == datos["correcta"]:
+
         puntos += 1
 
         titulo = tk.Label(
             ventana,
             text="¡CORRECTO!",
-            font=("Arial", 30),
-            fg="green"
+            font=("Arial", 30, "bold"),
+            fg="green",
+            bg="#F4F4F4"
         )
+
+        nombre_imagen = "correcto.png"
+
     else:
+
         titulo = tk.Label(
             ventana,
             text="¡INCORRECTO!",
-            font=("Arial", 30),
-            fg="red"
+            font=("Arial", 30, "bold"),
+            fg="red",
+            bg="#F4F4F4"
         )
 
-    titulo.pack(pady=30)
+        nombre_imagen = "incorrecto.png"
 
-    mensaje = tk.Label(
-        ventana,
-        text="¡Muy bien!" if respuesta == preguntas[numero_pregunta]["correcta"] else "Sigue aprendiendo.",
-        font=("Arial", 20)
+        respuesta_correcta = next(
+            opcion for opcion in datos["opciones"]
+            if opcion.startswith(datos["correcta"] + ")")
+        )
+
+        tk.Label(
+            ventana,
+            text=f"Respuesta correcta: {respuesta_correcta}",
+            font=("Arial", 17, "bold"),
+            wraplength=ancho - 150,
+            bg="#F4F4F4"
+        ).pack(pady=10)
+
+    titulo.pack(pady=15)
+
+
+    imagen = cargar_imagen(
+        nombre_imagen,
+        260,
+        260
     )
-    mensaje.pack(pady=20)
 
-    dato = tk.Label(
+    imagenes_tk["resultado"] = imagen
+
+    tk.Label(
         ventana,
-        text="¿Sabías que?\n\n" + preguntas[numero_pregunta]["dato"],
-        font=("Arial", 17),
-        wraplength=1000,
-        justify="center"
-    )
-    dato.pack(pady=30)
+        image=imagen,
+        bg="#F4F4F4"
+    ).pack(pady=10)
 
-    boton_continuar = tk.Button(
+
+    tk.Label(
+        ventana,
+        text="¿Sabías que?",
+        font=("Arial", 19, "bold"),
+        bg="#F4F4F4"
+    ).pack(pady=10)
+
+    tk.Label(
+        ventana,
+        text=datos["dato"],
+        font=("Arial", 15),
+        wraplength=ancho - 250,
+        justify="center",
+        bg="#F4F4F4"
+    ).pack(pady=15)
+
+
+    tk.Button(
         ventana,
         text="Continuar",
         font=("Arial", 18),
         command=siguiente_pregunta
-    )
-    boton_continuar.pack(pady=30)
+    ).pack(pady=15)
 
 def siguiente_pregunta():
     global numero_pregunta
@@ -234,44 +337,84 @@ def siguiente_pregunta():
 
 def mostrar_resultado_final():
 
-    for elemento in ventana.winfo_children():
-        elemento.destroy()
+    limpiar_pantalla()
 
-    titulo = tk.Label(
-        ventana,
-        text="¡Cuestionario terminado!",
-        font=("Arial", 30)
+    if puntos >= 6:
+
+        titulo = tk.Label(
+            ventana,
+            text="¡Felicidades!",
+            font=("Arial", 32, "bold"),
+            fg="green",
+            bg="#F4F4F4"
+        )
+
+        nombre_imagen = "aprobado.png"
+
+    else:
+
+        titulo = tk.Label(
+            ventana,
+            text="¡Reprobado!",
+            font=("Arial", 30, "bold"),
+            fg="red",
+            bg="#F4F4F4"
+        )
+
+        nombre_imagen = "desaprobado.png"
+
+    titulo.pack(pady=20)
+
+
+
+    imagen = cargar_imagen(
+        nombre_imagen,
+        400,
+        330
     )
-    titulo.pack(pady=40)
 
-    resultado = tk.Label(
+    imagenes_tk["final"] = imagen
+
+    tk.Label(
+        ventana,
+        image=imagen,
+        bg="#F4F4F4"
+    ).pack(pady=10)
+
+
+
+    tk.Label(
         ventana,
         text=f"Obtuviste {puntos} de {len(preguntas)} puntos",
-        font=("Arial", 24)
-    )
-    resultado.pack(pady=20)
+        font=("Arial", 24),
+        bg="#F4F4F4"
+    ).pack(pady=20)
+
+
+    tk.Button(
+        ventana,
+        text="Volver a intentar",
+        font=("Arial", 18),
+        command=reintentar
+    ).pack(pady=15)
+
 
     tk.Button(
         ventana,
         text="Salir",
-        font=("Arial", 18),
+        font=("Arial", 16),
         command=ventana.destroy
-    ).pack(pady=20)
+    ).pack(pady=10)
 
-boton_si = tk.Button(
-    ventana,
-    text="Iniciar",
-    font=("Arial", 16),
-    command=iniciar
-)
-boton_si.pack(pady=10)
+def reintentar():
 
-boton_no = tk.Button(
-    ventana,
-    text="Cerrar",
-    font=("Arial", 16),
-    command=ventana.destroy
-)
-boton_no.pack(pady=10)
+    global numero_pregunta, puntos
+
+    numero_pregunta = 0
+    puntos = 0
+
+    mostrar_inicio()
+
+
 
 ventana.mainloop()
