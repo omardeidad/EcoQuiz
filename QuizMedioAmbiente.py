@@ -26,29 +26,104 @@ label2.pack(pady=10)
 
 preguntas = [
     {
-        "pregunta": "Pregunta 1: ¿?",
-        "opciones": ["A) ", "B) ", "C) ", "D) "],
-        "correcta": "A"
+        "pregunta": "Pregunta 1: ¿Qué puedes hacer para ahorrar agua al cepillarte los dientes?",
+        "opciones": [
+            "A) Dejar la llave abierta",
+            "B) Cerrar la llave mientras te cepillas",
+            "C) Usar más agua de la necesaria",
+            "D) Llenar el lavabo de agua"
+        ],
+        "correcta": "B"
     },
     {
-        "pregunta": "Pregunta 2: ¿?",
-        "opciones": ["A) ", "B) ", "C) ", "D) "],
-        "correcta": "A"
+        "pregunta": "Pregunta 2: ¿Qué ayuda a reducir la basura cuando vas de compras?",
+        "opciones": [
+            "A) Pedir muchas bolsas nuevas",
+            "B) Tirar las bolsas",
+            "C) Llevar una bolsa reutilizable",
+            "D) Usar bolsas de plástico diariamente"
+        ],
+        "correcta": "C"
     },
     {
-        "pregunta": "Pregunta 3: ¿?",
-        "opciones": ["A) ", "B) ", "C) ", "D) "],
-        "correcta": "A"
+        "pregunta": "Pregunta 3: ¿Dónde debemos poner las pilas usadas?",
+        "opciones": [
+            "A) En un río",
+            "B) En cualquier jardín",
+            "C) En la basura común",
+            "D) En un punto de recolección de pilas"
+        ],
+        "correcta": "D"
     },
     {
-        "pregunta": "Pregunta 4: ¿?",
-        "opciones": ["A) ", "B) ", "C) ", "D) "],
-        "correcta": "A"
+        "pregunta": "Pregunta 4: ¿Qué hacemos con una botella reciclable?",
+        "opciones": [
+            "A) Tirarla al suelo",
+            "B) Dejarla en el bosque",
+            "C) Quemarla",
+            "D) Separarla según las reglas de reciclaje"
+        ],
+        "correcta": "D"
     },
     {
-        "pregunta": "Pregunta 5: ¿?",
-        "opciones": ["A) ", "B) ", "C) ", "D) "],
-        "correcta": "A"
+        "pregunta": "Pregunta 5: ¿Qué debemos hacer al salir de una habitación?",
+        "opciones": [
+            "A) Encender todas las luces",
+            "B) Apagar la luz si ya no se necesita",
+            "C) Dejarla prendida todo el día",
+            "D) Encender más aparatos"
+        ],
+        "correcta": "B"
+    },
+    {
+        "pregunta": "Pregunta 6: ¿Qué podemos hacer con las cáscaras de frutas?",
+        "opciones": [
+            "A) Arrojarlas a la calle",
+            "B) Dejarlas en el salón",
+            "C) Ponerlas en una composta",
+            "D) Quemarlas"
+        ],
+        "correcta": "C"
+    },
+    {
+        "pregunta": "Pregunta 7: ¿Cómo cuidamos mejor un parque?",
+        "opciones": [
+            "A) Dejando basura en el pasto",
+            "B) Arrancando las plantas",
+            "C) Dañando los árboles",
+            "D) Usando los botes de basura y cuidando las plantas"
+        ],
+        "correcta": "D"
+    },
+    {
+        "pregunta": "Pregunta 8: Si vemos un animal silvestre, ¿qué debemos hacer?",
+        "opciones": [
+            "A) Perseguirlo",
+            "B) Llevarlo a casa",
+            "C) Intentar tocarlo",
+            "D) Observarlo con calma y no molestarlo"
+        ],
+        "correcta": "D"
+    },
+    {
+        "pregunta": "Pregunta 9: ¿Qué opción puede contaminar menos en un trayecto corto y seguro?",
+        "opciones": [
+            "A) Ir en auto siempre",
+            "B) Caminar o ir en bicicleta con una persona adulta",
+            "C) Dejar el auto encendido",
+            "D) Usar varios automóviles"
+        ],
+        "correcta": "B"
+    },
+    {
+        "pregunta": "Pregunta 10: ¿Por qué son importantes los árboles?",
+        "opciones": [
+            "A) Porque ensucian los lugares",
+            "B) Porque no ayudan a la naturaleza",
+            "C) Porque dan sombra y sirven de hogar a muchos seres vivos",
+            "D) Porque ocupan espacio"
+        ],
+        "correcta": "C"
     }
 ]
 
