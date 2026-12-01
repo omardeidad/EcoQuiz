@@ -18,13 +18,13 @@ def iniciar():
     boton_si.destroy()
     boton_no.destroy()
 
-    pregunta = tk.Label(ventana, text="Pregunta 1: ¿?", font=("Arial", 22))
+    pregunta = tk.Label(ventana, text="Pregunta 1: ¿?", font=("Arial", 22))   
     pregunta.pack(pady=20)
 
-    boton_si = tk.Button(ventana, text="Iniciar",font=("Arial", 16), command=iniciar)
-    boton_si.pack(pady=10)
+boton_si = tk.Button(ventana, text="Iniciar",font=("Arial", 16), command=iniciar)
+boton_si.pack(pady=10)
 
-    boton_no = tk.Button(ventana, text="Cerrar", font=("Arial", 16), command=ventana.destroy)
-    boton_no.pack(pady=10)
+boton_no = tk.Button(ventana, text="Cerrar", font=("Arial", 16), command=ventana.destroy)
+boton_no.pack(pady=10)
 
 ventana.mainloop()
