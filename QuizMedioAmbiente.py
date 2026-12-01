@@ -392,11 +392,11 @@ def mostrar_resultado_final():
 
 
     tk.Button(
-        ventana,
-        text="Volver a intentar",
-        font=("Arial", 18),
-        command=reintentar
-    ).pack(pady=15)
+    ventana,
+    text="Volver a intentar",
+    font=("Arial", 18),
+    command=reintentar
+).pack(pady=15)
 
 
     tk.Button(
@@ -412,6 +412,9 @@ def reintentar():
 
     numero_pregunta = 0
     puntos = 0
+
+    limpiar_pantalla()
+    mostrar_inicio()
 
 mostrar_inicio()
 
