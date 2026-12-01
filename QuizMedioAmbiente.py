@@ -1,4 +1,3 @@
-
 import tkinter as tk
 
 ventana = tk.Tk()
@@ -33,7 +32,8 @@ preguntas = [
             "C) Usar más agua de la necesaria",
             "D) Llenar el lavabo de agua"
         ],
-        "correcta": "B"
+        "correcta": "B",
+        "dato": "Cerrar la llave mientras nos cepillamos los dientes es una acción sencilla que ayuda a cuidar el agua. Si dejamos correr el agua durante todo el cepillado, desperdiciamos una gran cantidad de agua limpia que podría utilizarse para otras necesidades."
     },
     {
         "pregunta": "Pregunta 2: ¿Qué ayuda a reducir la basura cuando vas de compras?",
@@ -43,7 +43,8 @@ preguntas = [
             "C) Llevar una bolsa reutilizable",
             "D) Usar bolsas de plástico diariamente"
         ],
-        "correcta": "C"
+        "correcta": "C",
+        "dato": "Las bolsas reutilizables ayudan a disminuir la cantidad de residuos plásticos que generamos al hacer compras. A diferencia de las bolsas desechables, pueden utilizarse muchas veces, lo que reduce la contaminación y el consumo de recursos."
     },
     {
         "pregunta": "Pregunta 3: ¿Dónde debemos poner las pilas usadas?",
@@ -53,7 +54,8 @@ preguntas = [
             "C) En la basura común",
             "D) En un punto de recolección de pilas"
         ],
-        "correcta": "D"
+        "correcta": "D",
+        "dato": "Las pilas contienen sustancias que pueden contaminar el suelo y el agua si se desechan incorrectamente. Por eso, es importante llevarlas a centros de recolección especiales donde puedan recibir un tratamiento adecuado y seguro."
     },
     {
         "pregunta": "Pregunta 4: ¿Qué hacemos con una botella reciclable?",
@@ -63,7 +65,8 @@ preguntas = [
             "C) Quemarla",
             "D) Separarla según las reglas de reciclaje"
         ],
-        "correcta": "D"
+        "correcta": "D",
+        "dato": "Separar las botellas reciclables permite aprovechar materiales como el plástico y el vidrio. Estos materiales pueden procesarse para fabricar nuevos productos, reduciendo la cantidad de basura y el uso de materias primas."
     },
     {
         "pregunta": "Pregunta 5: ¿Qué debemos hacer al salir de una habitación?",
@@ -73,7 +76,8 @@ preguntas = [
             "C) Dejarla prendida todo el día",
             "D) Encender más aparatos"
         ],
-        "correcta": "B"
+        "correcta": "B",
+        "dato": "Apagar las luces cuando no las necesitamos ayuda a reducir el consumo de electricidad. Además de ahorrar energía, esta acción contribuye a disminuir la contaminación relacionada con la producción de electricidad."
     },
     {
         "pregunta": "Pregunta 6: ¿Qué podemos hacer con las cáscaras de frutas?",
@@ -83,7 +87,8 @@ preguntas = [
             "C) Ponerlas en una composta",
             "D) Quemarlas"
         ],
-        "correcta": "C"
+        "correcta": "C",
+        "dato": "Las cáscaras de frutas y otros residuos orgánicos pueden aprovecharse mediante la composta. Este proceso transforma los restos naturales en un abono que aporta nutrientes al suelo y ayuda al crecimiento saludable de las plantas."
     },
     {
         "pregunta": "Pregunta 7: ¿Cómo cuidamos mejor un parque?",
@@ -93,7 +98,8 @@ preguntas = [
             "C) Dañando los árboles",
             "D) Usando los botes de basura y cuidando las plantas"
         ],
-        "correcta": "D"
+        "correcta": "D",
+        "dato": "Cuidar los parques es importante porque son espacios que benefician tanto a las personas como a los animales y las plantas. Depositar la basura en los botes y evitar dañar la vegetación permite conservar estos lugares limpios y saludables."
     },
     {
         "pregunta": "Pregunta 8: Si vemos un animal silvestre, ¿qué debemos hacer?",
@@ -103,7 +109,8 @@ preguntas = [
             "C) Intentar tocarlo",
             "D) Observarlo con calma y no molestarlo"
         ],
-        "correcta": "D"
+        "correcta": "D",
+        "dato": "Los animales silvestres deben permanecer en su hábitat natural, donde encuentran alimento, agua y refugio. Observarlos sin perseguirlos ni intentar tocarlos ayuda a evitar situaciones peligrosas y permite que continúen con su comportamiento natural."
     },
     {
         "pregunta": "Pregunta 9: ¿Qué opción puede contaminar menos en un trayecto corto y seguro?",
@@ -113,7 +120,8 @@ preguntas = [
             "C) Dejar el auto encendido",
             "D) Usar varios automóviles"
         ],
-        "correcta": "B"
+        "correcta": "B",
+        "dato": "Caminar o utilizar una bicicleta en trayectos cortos puede reducir el uso de automóviles y el consumo de combustible. Esto ayuda a disminuir las emisiones contaminantes y favorece un ambiente más limpio, siempre tomando las medidas necesarias de seguridad."
     },
     {
         "pregunta": "Pregunta 10: ¿Por qué son importantes los árboles?",
@@ -123,7 +131,8 @@ preguntas = [
             "C) Porque dan sombra y sirven de hogar a muchos seres vivos",
             "D) Porque ocupan espacio"
         ],
-        "correcta": "C"
+        "correcta": "C",
+        "dato": "Los árboles son fundamentales para el equilibrio de los ecosistemas porque producen oxígeno, proporcionan sombra y absorben dióxido de carbono. También sirven de refugio y alimento para numerosas especies de animales, insectos y aves."
     }
 ]
 
@@ -191,10 +200,19 @@ def verificar(respuesta):
 
     mensaje = tk.Label(
         ventana,
-        text="¡Muy bien!" if respuesta == preguntas[numero_pregunta]["correcta"] else "Sigue intentando.",
+        text="¡Muy bien!" if respuesta == preguntas[numero_pregunta]["correcta"] else "Sigue aprendiendo.",
         font=("Arial", 20)
     )
     mensaje.pack(pady=20)
+
+    dato = tk.Label(
+        ventana,
+        text="¿Sabías que?\n\n" + preguntas[numero_pregunta]["dato"],
+        font=("Arial", 17),
+        wraplength=1000,
+        justify="center"
+    )
+    dato.pack(pady=30)
 
     boton_continuar = tk.Button(
         ventana,
@@ -203,7 +221,6 @@ def verificar(respuesta):
         command=siguiente_pregunta
     )
     boton_continuar.pack(pady=30)
-
 
 def siguiente_pregunta():
     global numero_pregunta
