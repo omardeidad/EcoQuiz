@@ -413,8 +413,6 @@ def reintentar():
     numero_pregunta = 0
     puntos = 0
 
-    mostrar_inicio()
-
-
+mostrar_inicio()
 
 ventana.mainloop()
