@@ -20,27 +20,70 @@ def iniciar():
 
     pregunta = tk.Label(ventana, text="Pregunta 1: ¿?", font=("Arial", 22))   
     pregunta.pack(pady=20)
-    opcion_A = tk.Button(ventana, text="Respuesta A", font=("Arial", 16))
-    opcion_A.pack(pady=10)
 
-    opcion_B = tk.Button(ventana, text="Respuesta B", font=("Arial", 16))
-    opcion_B.pack(pady=10)
+    opcion_a = tk.Button(
+    ventana,
+    text="A) ",
+    font=("Arial", 16),
+    command=lambda: verificar("A")
+)
+opcion_a.pack(pady=10)
 
-    opcion_C = tk.Button(ventana, text="Respuesta C", font=("Arial", 16))
-    opcion_C.pack(pady=10)
+opcion_b = tk.Button(
+    ventana,
+    text="B) ",
+    font=("Arial", 16),
+    command=lambda: verificar("B")
+)
+opcion_b.pack(pady=10)
 
-    opcion_D = tk.Button(ventana, text="Respuesta D", font=("Arial", 16))
-    opcion_D.pack(pady=10)
+opcion_c = tk.Button(
+    ventana,
+    text="C) ",
+    font=("Arial", 16),
+    command=lambda: verificar("C")
+)
+opcion_c.pack(pady=10)
 
-    def verificar(respuesta):
+opcion_d = tk.Button(
+    ventana,
+    text="D) ",
+    font=("Arial", 16),
+    command=lambda: verificar("D")
+)
+opcion_d.pack(pady=10)
+
+def verificar(respuesta):
+    for elemento in ventana.winfo_children():
+        elemento.destroy()
+        
         if respuesta == "A":
-            resultado.config(text="¡Correcto!", fg="green")
-        else:
-            resultado.config(text="Incorrecto. Intenta de nuevo.", fg="red")
+            titulo = tk.Label(ventana, text="¡Correcto!", font=("Arial", 30),fg="green")
+            titulo.pack(pady=30)
 
-            resultado = tk.label(ventana, text="", font=("Arial", 18))
-            resultado.pack(pady=20)
-            
+            mensaje = tk.Label(ventana, text="¡Felicidades!.", font=("Arial", 20))
+            mensaje.pack(pady=20)
+        else:
+            titulo = tk.Label(ventana, text="Incorrecto", font=("Arial", 30), fg="red")
+            titulo.pack(pady=30)
+
+            mensaje = tk.Label(ventana, text="Lo siento.", font=("Arial", 20))
+            mensaje.pack(pady=20)
+
+            boton_continuar = tk.Button(ventana, text="Continuar", font=("Arial", 18), command=siguiente_pregunta)
+            boton_continuar.pack(pady=30)
+def siguiente_pregunta():
+
+    for elemento in ventana.winfo_children():
+        elemento.destroy()
+
+    pregunta = tk.Label(
+        ventana,
+        text="Pregunta 2: ¿?",
+        font=("Arial", 24)
+    )
+    pregunta.pack(pady=40)
+
 boton_si = tk.Button(ventana, text="Iniciar",font=("Arial", 16), command=iniciar)
 boton_si.pack(pady=10)
 
