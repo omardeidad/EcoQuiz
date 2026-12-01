@@ -42,27 +42,12 @@ def mostrar_inicio():
 
     limpiar_pantalla()
 
-    titulo = tk.Label(
+    tk.Label(
         ventana,
         text="Bienvenido al EcoQuiz",
         font=("Arial", 28),
         bg="#F4F4F4"
-    )
-    titulo.pack(pady=15)
-
-    imagen = cargar_imagen(
-        "menu_inicio.png",
-        450,
-        320
-    )
-
-    imagenes_tk["inicio"] = imagen
-
-    tk.Label(
-        ventana,
-        image=imagen,
-        bg="#F4F4F4"
-    ).pack(pady=10)
+    ).pack(pady=15)
 
     tk.Label(
         ventana,
@@ -84,6 +69,20 @@ def mostrar_inicio():
         font=("Arial", 16),
         command=ventana.destroy
     ).pack(pady=10)
+
+    imagen = cargar_imagen(
+        "menu_inicio.png",
+        450,
+        320
+    )
+
+    imagenes_tk["inicio"] = imagen
+
+    tk.Label(
+        ventana,
+        image=imagen,
+        bg="#F4F4F4"
+    ).pack(pady=15)
 
 preguntas = [
     {
@@ -270,6 +269,10 @@ def verificar(respuesta):
 
         nombre_imagen = "incorrecto.png"
 
+    titulo.pack(pady=20)
+
+    if respuesta != datos["correcta"]:
+
         respuesta_correcta = next(
             opcion for opcion in datos["opciones"]
             if opcion.startswith(datos["correcta"] + ")")
@@ -283,30 +286,12 @@ def verificar(respuesta):
             bg="#F4F4F4"
         ).pack(pady=10)
 
-    titulo.pack(pady=15)
-
-
-    imagen = cargar_imagen(
-        nombre_imagen,
-        260,
-        260
-    )
-
-    imagenes_tk["resultado"] = imagen
-
-    tk.Label(
-        ventana,
-        image=imagen,
-        bg="#F4F4F4"
-    ).pack(pady=10)
-
-
     tk.Label(
         ventana,
         text="¿Sabías que?",
         font=("Arial", 19, "bold"),
         bg="#F4F4F4"
-    ).pack(pady=10)
+    ).pack(pady=15)
 
     tk.Label(
         ventana,
@@ -317,6 +302,20 @@ def verificar(respuesta):
         bg="#F4F4F4"
     ).pack(pady=15)
 
+
+    imagen = cargar_imagen(
+        nombre_imagen,
+        220,
+        220
+    )
+
+    imagenes_tk["resultado"] = imagen
+
+    tk.Label(
+        ventana,
+        image=imagen,
+        bg="#F4F4F4"
+    ).pack(pady=10)
 
     tk.Button(
         ventana,
@@ -355,7 +354,7 @@ def mostrar_resultado_final():
 
         titulo = tk.Label(
             ventana,
-            text="¡Reprobado!",
+            text="¡Puedes hacerlo mejor!",
             font=("Arial", 30, "bold"),
             fg="red",
             bg="#F4F4F4"
@@ -365,12 +364,31 @@ def mostrar_resultado_final():
 
     titulo.pack(pady=20)
 
+    tk.Label(
+        ventana,
+        text=f"Obtuviste {puntos} de {len(preguntas)} puntos",
+        font=("Arial", 24),
+        bg="#F4F4F4"
+    ).pack(pady=15)
 
+    tk.Button(
+        ventana,
+        text="Volver a intentar",
+        font=("Arial", 18),
+        command=reintentar
+    ).pack(pady=10)
+
+    tk.Button(
+        ventana,
+        text="Salir",
+        font=("Arial", 16),
+        command=ventana.destroy
+    ).pack(pady=10)
 
     imagen = cargar_imagen(
         nombre_imagen,
-        400,
-        330
+        350,
+        280
     )
 
     imagenes_tk["final"] = imagen
@@ -379,32 +397,7 @@ def mostrar_resultado_final():
         ventana,
         image=imagen,
         bg="#F4F4F4"
-    ).pack(pady=10)
-
-
-
-    tk.Label(
-        ventana,
-        text=f"Obtuviste {puntos} de {len(preguntas)} puntos",
-        font=("Arial", 24),
-        bg="#F4F4F4"
-    ).pack(pady=20)
-
-
-    tk.Button(
-    ventana,
-    text="Volver a intentar",
-    font=("Arial", 18),
-    command=reintentar
-).pack(pady=15)
-
-
-    tk.Button(
-        ventana,
-        text="Salir",
-        font=("Arial", 16),
-        command=ventana.destroy
-    ).pack(pady=10)
+    ).pack(pady=15)
 
 def reintentar():
 
