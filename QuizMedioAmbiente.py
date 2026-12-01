@@ -24,6 +24,36 @@ label2 = tk.Label(
 )
 label2.pack(pady=10)
 
+preguntas = [
+    {
+        "pregunta": "Pregunta 1: ¿?",
+        "opciones": ["A) ", "B) ", "C) ", "D) "],
+        "correcta": "A"
+    },
+    {
+        "pregunta": "Pregunta 2: ¿?",
+        "opciones": ["A) ", "B) ", "C) ", "D) "],
+        "correcta": "A"
+    },
+    {
+        "pregunta": "Pregunta 3: ¿?",
+        "opciones": ["A) ", "B) ", "C) ", "D) "],
+        "correcta": "A"
+    },
+    {
+        "pregunta": "Pregunta 4: ¿?",
+        "opciones": ["A) ", "B) ", "C) ", "D) "],
+        "correcta": "A"
+    },
+    {
+        "pregunta": "Pregunta 5: ¿?",
+        "opciones": ["A) ", "B) ", "C) ", "D) "],
+        "correcta": "A"
+    }
+]
+
+numero_pregunta = 0
+puntos = 0
 
 def iniciar():
     label.destroy()
@@ -31,82 +61,65 @@ def iniciar():
     boton_si.destroy()
     boton_no.destroy()
 
-    pregunta = tk.Label(
-        ventana,
-        text="Pregunta 1: ¿?",
-        font=("Arial", 22)
-    )
-    pregunta.pack(pady=20)
+    mostrar_pregunta()
 
-    opcion_a = tk.Button(
-        ventana,
-        text="A) ",
-        font=("Arial", 16),
-        command=lambda: verificar("A")
-    )
-    opcion_a.pack(pady=10)
-
-    opcion_b = tk.Button(
-        ventana,
-        text="B) ",
-        font=("Arial", 16),
-        command=lambda: verificar("B")
-    )
-    opcion_b.pack(pady=10)
-
-    opcion_c = tk.Button(
-        ventana,
-        text="C) ",
-        font=("Arial", 16),
-        command=lambda: verificar("C")
-    )
-    opcion_c.pack(pady=10)
-
-    opcion_d = tk.Button(
-        ventana,
-        text="D) ",
-        font=("Arial", 16),
-        command=lambda: verificar("D")
-    )
-    opcion_d.pack(pady=10)
-
-
-def verificar(respuesta):
+def mostrar_pregunta():
 
     for elemento in ventana.winfo_children():
         elemento.destroy()
 
-    if respuesta == "A":
+    datos = preguntas[numero_pregunta]
+
+    pregunta = tk.Label(
+        ventana,
+        text=datos["pregunta"],
+        font=("Arial", 22)
+    )
+    pregunta.pack(pady=30)
+
+    letras = ["A", "B", "C", "D"]
+
+    for i in range(4):
+        opcion = tk.Button(
+            ventana,
+            text=datos["opciones"][i],
+            font=("Arial", 16),
+            width=45,
+            command=lambda letra=letras[i]: verificar(letra)
+        )
+        opcion.pack(pady=10)
+
+def verificar(respuesta):
+    global puntos
+
+    for elemento in ventana.winfo_children():
+        elemento.destroy()
+
+    if respuesta == preguntas[numero_pregunta]["correcta"]:
+        puntos += 1
+
         titulo = tk.Label(
             ventana,
-            text="¡Correcto!",
+            text="¡CORRECTO!",
             font=("Arial", 30),
             fg="green"
         )
-        titulo.pack(pady=30)
-
-        mensaje = tk.Label(
-            ventana,
-            text="¡Felicidades!",
-            font=("Arial", 20)
-        )
-        mensaje.pack(pady=20)
-
     else:
         titulo = tk.Label(
             ventana,
-            text="¡Incorrecto!",
+            text="¡INCORRECTO!",
             font=("Arial", 30),
             fg="red"
         )
-        titulo.pack(pady=30)
 
-        mensaje = tk.Label(
-            ventana,
-            text="Lo siento.",
-            font=("Arial", 20)
-        )
-        mensaje.pack(pady=20)
+    titulo.pack(pady=30)
+
+    mensaje = tk.Label(
+        ventana,
+        text="¡Muy bien!" if respuesta == preguntas[numero_pregunta]["correcta"] else "Sigue intentando.",
+        font=("Arial", 20)
+    )
+    mensaje.pack(pady=20)
 
     boton_continuar = tk.Button(
         ventana,
@@ -118,17 +131,40 @@ def verificar(respuesta):
 
 
 def siguiente_pregunta():
+    global numero_pregunta
+
+    numero_pregunta += 1
+
+    if numero_pregunta < len(preguntas):
+        mostrar_pregunta()
+    else:
+        mostrar_resultado_final()
+
+def mostrar_resultado_final():
 
     for elemento in ventana.winfo_children():
         elemento.destroy()
 
-    pregunta = tk.Label(
+    titulo = tk.Label(
         ventana,
-        text="Pregunta 2: ¿?",
+        text="¡Cuestionario terminado!",
+        font=("Arial", 30)
+    )
+    titulo.pack(pady=40)
+
+    resultado = tk.Label(
+        ventana,
+        text=f"Obtuviste {puntos} de {len(preguntas)} puntos",
         font=("Arial", 24)
     )
-    pregunta.pack(pady=40)
+    resultado.pack(pady=20)
 
+    tk.Button(
+        ventana,
+        text="Salir",
+        font=("Arial", 18),
+        command=ventana.destroy
+    ).pack(pady=20)
 
 boton_si = tk.Button(
     ventana,
@@ -145,6 +181,5 @@ boton_no = tk.Button(
     command=ventana.destroy
 )
 boton_no.pack(pady=10)
-
 
 ventana.mainloop()
