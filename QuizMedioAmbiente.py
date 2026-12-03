@@ -1,229 +1,171 @@
-import tkinter as tk
 import os
-from PIL import Image, ImageTk
+import tkinter as tk
+import customtkinter as ctk
+from PIL import Image
 
-ventana = tk.Tk()
-ventana.title("EcoQuiz")
+try:
+    from screeninfo import get_monitors
+except ImportError:
+    get_monitors = None
 
-ancho = ventana.winfo_screenwidth()
-alto = ventana.winfo_screenheight()
+try:
+    from matplotlib.figure import Figure
+    from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+except ImportError:
+    Figure = None
+    FigureCanvasTkAgg = None
 
-ventana.geometry(f"{ancho}x{alto}+0+0")
-ventana.configure(bg="#FFF2B8")
+ctk.set_appearance_mode("light")
+ctk.set_default_color_theme("blue")
 
-FONDO = "#FFF2B8"
-AZUL = "#459FEA"
-VERDE = "#48B979"
-ROSA = "#ED91E9"
-TURQUESA = "#8AF5E9"
-TEXTO = "#493B54"
-BLANCO = "#FFFDF4"
-ROSA_CLARO = "#F9D4E8"
+ventana = ctk.CTk()
+ventana.title("EcoQuiz | Aprende jugando")
+ventana.configure(fg_color="#FFF4CF")
 
-CARPETA_IMAGENES = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    "imagenes"
-)
+try:
+    monitor = get_monitors()[0] if get_monitors else None
+    ancho_pantalla = monitor.width if monitor else ventana.winfo_screenwidth()
+    alto_pantalla = monitor.height if monitor else ventana.winfo_screenheight()
+except Exception:
+    ancho_pantalla = ventana.winfo_screenwidth()
+    alto_pantalla = ventana.winfo_screenheight()
 
+ancho = min(1120, max(850, ancho_pantalla - 80))
+alto = min(780, max(650, alto_pantalla - 100))
+ventana.geometry(f"{ancho}x{alto}")
+ventana.minsize(800, 620)
+
+FONDO = "#FFF4CF"
+PANEL = "#FFFEF8"
+AZUL = "#347FC4"
+AZUL_OSCURO = "#285F91"
+VERDE = "#438C68"
+VERDE_CLARO = "#E0F2DF"
+ROSA = "#F2A8CB"
+ROSA_OSCURO = "#D979A8"
+ROSA_CLARO = "#FCE4EF"
+TURQUESA = "#55BDB6"
+TEXTO = "#3D4654"
+BORDE = "#F2D7E3"
+
+CARPETA_IMAGENES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "imagenes")
 imagenes_tk = {}
-
 numero_pregunta = 0
 puntos = 0
+respuesta_bloqueada = False
 
-def cargar_imagen(nombre, ancho, alto):
-    ruta = os.path.join(CARPETA_IMAGENES, nombre)
-    imagen = Image.open(ruta).convert("RGBA")
-    imagen.thumbnail((ancho, alto), Image.Resampling.LANCZOS)
-    return ImageTk.PhotoImage(imagen)
 
 def limpiar_pantalla():
     for elemento in ventana.winfo_children():
         elemento.destroy()
     imagenes_tk.clear()
 
+
+def cargar_imagen(nombre, ancho_max, alto_max):
+    ruta = os.path.join(CARPETA_IMAGENES, nombre)
+    if not os.path.isfile(ruta):
+        return None
+    try:
+        imagen = Image.open(ruta).convert("RGBA")
+        imagen.thumbnail((ancho_max, alto_max), Image.Resampling.LANCZOS)
+        return ctk.CTkImage(light_image=imagen, dark_image=imagen, size=imagen.size)
+    except Exception:
+        return None
+
+
 def crear_fondo():
-    canvas = tk.Canvas(
-        ventana,
-        bg=FONDO,
-        highlightthickness=0
-    )
-    canvas.place(relwidth=1, relheight=1)
+    fondo = ctk.CTkFrame(ventana, fg_color=FONDO, corner_radius=0)
+    fondo.place(relwidth=1, relheight=1)
+    adornos = [
+        ("#F6C0D9", 0.015, 0.025, 0.12, 0.025),
+        ("#8ED8E1", 0.025, 0.055, 0.07, 0.015),
+        ("#F6C0D9", 0.865, 0.025, 0.12, 0.025),
+        ("#8ED8E1", 0.91, 0.055, 0.07, 0.015),
+        ("#F6C0D9", 0.015, 0.95, 0.12, 0.025),
+        ("#8ED8E1", 0.025, 0.92, 0.07, 0.015),
+        ("#F6C0D9", 0.865, 0.95, 0.12, 0.025),
+        ("#8ED8E1", 0.91, 0.92, 0.07, 0.015),
+    ]
+    for color, x, y, w, h in adornos:
+        ctk.CTkFrame(
+            fondo, fg_color=color, corner_radius=30,
+            width=max(45, int(ancho * w)), height=max(12, int(alto * h))
+        ).place(relx=x, rely=y)
+    return fondo
 
-    def decorar(event=None):
-        canvas.delete("decoracion")
-
-        w = canvas.winfo_width()
-        h = canvas.winfo_height()
-
-        canvas.create_line(
-            0, 0, w * 0.08, 0, w * 0.04, h * 0.12,
-            fill="#F5B4D5",
-            width=16,
-            smooth=True,
-            tags="decoracion"
-        )
-
-        canvas.create_line(
-            0, h * 0.02, w * 0.06, h * 0.04,
-            w * 0.02, h * 0.20,
-            fill="#49B8F0",
-            width=5,
-            smooth=True,
-            tags="decoracion"
-        )
-
-        canvas.create_line(
-            w, 0, w * 0.92, 0, w * 0.96, h * 0.12,
-            fill="#F5B4D5",
-            width=16,
-            smooth=True,
-            tags="decoracion"
-        )
-
-        canvas.create_line(
-            w, h * 0.02, w * 0.94, h * 0.04,
-            w * 0.98, h * 0.20,
-            fill="#49B8F0",
-            width=5,
-            smooth=True,
-            tags="decoracion"
-        )
-
-        canvas.create_line(
-            0, h, w * 0.10, h, w * 0.05, h * 0.88,
-            fill="#F5B4D5",
-            width=16,
-            smooth=True,
-            tags="decoracion"
-        )
-
-        canvas.create_line(
-            0, h * 0.95, w * 0.06, h * 0.92,
-            w * 0.02, h * 0.80,
-            fill="#49B8F0",
-            width=5,
-            smooth=True,
-            tags="decoracion"
-        )
-
-        canvas.create_line(
-            w, h, w * 0.90, h, w * 0.95, h * 0.88,
-            fill="#F5B4D5",
-            width=16,
-            smooth=True,
-            tags="decoracion"
-        )
-
-        canvas.create_line(
-            w, h * 0.95, w * 0.94, h * 0.92,
-            w * 0.98, h * 0.80,
-            fill="#49B8F0",
-            width=5,
-            smooth=True,
-            tags="decoracion"
-        )
-
-    canvas.bind("<Configure>", decorar)
-    return canvas
 
 def crear_contenedor():
-    contenedor = tk.Frame(
-        ventana,
-        bg=FONDO
-    )
-
-    contenedor.place(
-        relx=0.5,
-        rely=0.5,
-        anchor="center",
-        relwidth=0.82,
-        relheight=0.88
-    )
-
+    contenedor = ctk.CTkFrame(ventana, fg_color="transparent", corner_radius=0)
+    contenedor.place(relx=0.5, rely=0.5, anchor="center", relwidth=0.84, relheight=0.88)
     return contenedor
 
-def crear_titulo(contenedor, texto, tamano=30, color=AZUL):
-    tk.Label(
-        contenedor,
-        text=texto,
-        font=("Arial Rounded MT Bold", tamano, "bold"),
-        fg=color,
-        bg=FONDO,
-        wraplength=950,
-        justify="center"
-    ).pack(pady=12)
 
-def crear_boton(contenedor, texto, comando, ancho=35):
-    boton = tk.Button(
-        contenedor,
-        text=texto,
-        font=("Arial Rounded MT Bold", 15, "bold"),
-        bg=ROSA,
-        fg=TURQUESA,
-        activebackground="#D978D5",
-        activeforeground=BLANCO,
-        relief="flat",
-        bd=0,
-        cursor="hand2",
-        width=ancho,
-        command=comando
+def crear_encabezado(contenedor, etiqueta="CUIDEMOS EL PLANETA"):
+    fila = ctk.CTkFrame(contenedor, fg_color="transparent")
+    fila.pack(fill="x", pady=(2, 10))
+    ctk.CTkLabel(fila, text="✦  ECOQUIZ", text_color=AZUL,
+                 font=("Arial", 17, "bold")).pack(side="left")
+    ctk.CTkLabel(fila, text=etiqueta, text_color=VERDE,
+                 font=("Arial", 11, "bold")).pack(side="right")
+
+
+def crear_titulo(contenedor, texto, tamano=38, color=AZUL):
+    ctk.CTkLabel(
+        contenedor, text=texto, text_color=color,
+        font=("Arial", tamano, "bold"), wraplength=900, justify="center"
+    ).pack(pady=(7, 10))
+
+
+def crear_tarjeta(contenedor, texto, tamano=17, color=TEXTO,
+                  color_fondo=PANEL, padding=20):
+    tarjeta = ctk.CTkFrame(
+        contenedor, fg_color=color_fondo, corner_radius=22,
+        border_width=2, border_color=BORDE
     )
-
-    boton.pack(pady=8, ipady=6)
-    return boton
-
-def crear_tarjeta(contenedor, texto, tamano=17, color=TEXTO):
-    tarjeta = tk.Frame(
-        contenedor,
-        bg=BLANCO,
-        highlightbackground=ROSA_CLARO,
-        highlightthickness=2
-    )
-
-    tarjeta.pack(fill="x", padx=15, pady=10)
-
-    tk.Label(
-        tarjeta,
-        text=texto,
-        font=("Arial", tamano, "bold"),
-        fg=color,
-        bg=BLANCO,
-        wraplength=950,
-        justify="center",
-        padx=15,
-        pady=15
-    ).pack(fill="x")
-
+    tarjeta.pack(fill="x", padx=20, pady=8)
+    ctk.CTkLabel(
+        tarjeta, text=texto, text_color=color,
+        font=("Arial", tamano, "bold"), wraplength=850, justify="center"
+    ).pack(fill="x", padx=padding, pady=padding)
     return tarjeta
 
-def mostrar_inicio():
-    limpiar_pantalla()
-    crear_fondo()
 
-    contenedor = crear_contenedor()
+def crear_boton(contenedor, texto, comando, ancho_boton=300,
+                color=ROSA, texto_color=AZUL_OSCURO):
+    boton = ctk.CTkButton(
+        contenedor, text=texto, command=comando, width=ancho_boton,
+        height=52, corner_radius=17, fg_color=color,
+        hover_color=ROSA_OSCURO, text_color=texto_color,
+        font=("Arial", 16, "bold"), border_width=0
+    )
+    boton.pack(pady=7)
+    return boton
 
-    crear_titulo(contenedor, "ECOQUIZ", 54)
 
-    tk.Label(
-        contenedor,
-        text="Juego interactivo",
-        font=("Comic Sans MS", 25, "bold"),
-        fg=VERDE,
-        bg="#D5F2C9",
-        padx=20,
-        pady=8
-    ).pack(pady=15)
+def mostrar_imagen(contenedor, nombre, ancho_max, alto_max):
+    imagen = cargar_imagen(nombre, ancho_max, alto_max)
+    if imagen:
+        etiqueta = ctk.CTkLabel(contenedor, text="", image=imagen)
+        etiqueta.pack(pady=6)
+        imagenes_tk[nombre] = imagen
+        return etiqueta
+    return None
 
-    tk.Label(
-        contenedor,
-        text="¿Quieres jugar?",
-        font=("Comic Sans MS", 23, "bold"),
-        fg="#E83A9E",
-        bg=FONDO
-    ).pack(pady=18)
 
-    crear_boton(contenedor, "SÍÍÍ", iniciar, 25)
-    crear_boton(contenedor, "NOOO", ventana.destroy, 25)
+def crear_barra_progreso(contenedor, progreso):
+    fila = ctk.CTkFrame(contenedor, fg_color="transparent")
+    fila.pack(fill="x", padx=28, pady=(2, 7))
+    ctk.CTkLabel(fila, text="TU PROGRESO", text_color=VERDE,
+                 font=("Arial", 11, "bold")).pack(side="left")
+    ctk.CTkLabel(fila, text=f"{int(progreso * 100)}%", text_color=AZUL,
+                 font=("Arial", 11, "bold")).pack(side="right")
+    barra = ctk.CTkProgressBar(
+        contenedor, height=13, corner_radius=10,
+        progress_color=TURQUESA, fg_color="#E5E9E4"
+    )
+    barra.pack(fill="x", padx=28, pady=(0, 12))
+    barra.set(progreso)
+
 
 preguntas = [
     {
@@ -340,197 +282,204 @@ preguntas = [
 
 def iniciar():
     global numero_pregunta, puntos
-
     numero_pregunta = 0
     puntos = 0
-
     mostrar_pregunta()
 
+
 def mostrar_pregunta():
+    global respuesta_bloqueada
+    respuesta_bloqueada = False
     limpiar_pantalla()
     crear_fondo()
-
     contenedor = crear_contenedor()
     datos = preguntas[numero_pregunta]
 
-    crear_titulo(
-        contenedor,
-        f"ECOQUIZ | PREGUNTA {numero_pregunta + 1} DE {len(preguntas)}",
-        25
-    )
+    crear_encabezado(contenedor, "APRENDE • RECICLA • CUIDA")
+    crear_titulo(contenedor, f"PREGUNTA {numero_pregunta + 1:02d}", 31, AZUL)
+    crear_barra_progreso(contenedor, numero_pregunta / len(preguntas))
+    crear_tarjeta(contenedor, datos["pregunta"], 21, AZUL_OSCURO, PANEL, 22)
 
-    crear_tarjeta(
-        contenedor,
-        datos["pregunta"],
-        21,
-        AZUL
-    )
+    ctk.CTkLabel(
+        contenedor, text="ELIGE UNA RESPUESTA", text_color=VERDE,
+        font=("Arial", 14, "bold")
+    ).pack(pady=(5, 8))
 
-    tk.Label(
-        contenedor,
-        text="Selecciona la respuesta correcta",
-        font=("Comic Sans MS", 16, "bold"),
-        fg=VERDE,
-        bg=FONDO
-    ).pack(pady=12)
-
+    zona_opciones = ctk.CTkFrame(contenedor, fg_color="transparent")
+    zona_opciones.pack(fill="x", padx=45)
     letras = ["A", "B", "C", "D"]
 
-    for i in range(4):
-        crear_boton(
-            contenedor,
-            datos["opciones"][i],
-            lambda letra=letras[i]: verificar(letra),
-            42
-        )
+    for indice, opcion in enumerate(datos["opciones"]):
+        color = ROSA_CLARO if indice % 2 == 0 else "#E5F4F1"
+        texto_color = AZUL_OSCURO if indice % 2 == 0 else VERDE
+        ctk.CTkButton(
+            zona_opciones, text=opcion,
+            command=lambda letra=letras[indice]: verificar(letra),
+            height=51, corner_radius=15, fg_color=color,
+            hover_color="#F5C9DD", text_color=texto_color,
+            font=("Arial", 15, "bold"), anchor="center"
+        ).pack(fill="x", pady=5)
 
-    tk.Label(
-        contenedor,
-        text=f"Puntuación actual: {puntos}",
-        font=("Arial", 14, "bold"),
-        fg=VERDE,
-        bg=FONDO
-    ).pack(pady=10)
+    ctk.CTkLabel(
+        contenedor, text=f"⭐  Puntos obtenidos: {puntos}",
+        text_color=VERDE, font=("Arial", 13, "bold")
+    ).pack(pady=8)
+
 
 def verificar(respuesta):
-    global puntos
+    global puntos, respuesta_bloqueada
+    if respuesta_bloqueada:
+        return
+    respuesta_bloqueada = True
+    datos = preguntas[numero_pregunta]
+    es_correcta = respuesta == datos["correcta"]
+    if es_correcta:
+        puntos += 1
 
     limpiar_pantalla()
     crear_fondo()
-
     contenedor = crear_contenedor()
-    datos = preguntas[numero_pregunta]
+    crear_encabezado(contenedor, "UN PASO MÁS PARA CUIDAR EL PLANETA")
 
-    if respuesta == datos["correcta"]:
-        puntos += 1
-        titulo = "¡CORRECTO!"
-        color = VERDE
-        nombre_imagen = "correcto.png"
+    if es_correcta:
+        crear_titulo(contenedor, "¡MUY BIEN!", 39, VERDE)
+        crear_tarjeta(contenedor, "Tu respuesta es correcta. ¡Sigue así!",
+                      18, VERDE, VERDE_CLARO)
+        mostrar_imagen(contenedor, "correcto.png", 180, 145)
     else:
-        titulo = "¡INCORRECTO!"
-        color = "#E45B82"
-        nombre_imagen = "incorrecto.png"
-
-    crear_titulo(contenedor, titulo, 36, color)
-
-    if respuesta != datos["correcta"]:
+        crear_titulo(contenedor, "¡CASI LO LOGRAS!", 36, ROSA_OSCURO)
         respuesta_correcta = next(
             opcion for opcion in datos["opciones"]
             if opcion.startswith(datos["correcta"] + ")")
         )
+        crear_tarjeta(contenedor, f"Respuesta correcta: {respuesta_correcta}",
+                      17, AZUL_OSCURO, ROSA_CLARO)
+        mostrar_imagen(contenedor, "incorrecto.png", 165, 135)
 
-        crear_tarjeta(
-            contenedor,
-            f"Respuesta correcta: {respuesta_correcta}",
-            17,
-            AZUL
-        )
+    ctk.CTkLabel(
+        contenedor, text="¿SABÍAS QUE?", text_color=VERDE,
+        font=("Arial", 19, "bold")
+    ).pack(pady=(6, 2))
+    crear_tarjeta(contenedor, datos["dato"], 15, TEXTO, PANEL, 18)
+    crear_boton(contenedor, "CONTINUAR  →", siguiente_pregunta, 280)
 
-    tk.Label(
-        contenedor,
-        text="¿Sabías que?",
-        font=("Comic Sans MS", 21, "bold"),
-        fg=VERDE,
-        bg=FONDO
-    ).pack(pady=8)
-
-    crear_tarjeta(
-        contenedor,
-        datos["dato"],
-        15
-    )
-
-    imagen = cargar_imagen(nombre_imagen, 180, 160)
-    imagenes_tk["resultado"] = imagen
-
-    tk.Label(
-        contenedor,
-        image=imagen,
-        bg=FONDO
-    ).pack(pady=5)
-
-    crear_boton(
-        contenedor,
-        "CONTINUAR",
-        siguiente_pregunta,
-        25
-    )
 
 def siguiente_pregunta():
     global numero_pregunta
-
     numero_pregunta += 1
-
     if numero_pregunta < len(preguntas):
         mostrar_pregunta()
     else:
         mostrar_resultado_final()
 
+
+def mostrar_grafica(contenedor):
+    if Figure is None or FigureCanvasTkAgg is None:
+        return
+    figura = Figure(figsize=(4.8, 1.65), dpi=100)
+    eje = figura.add_subplot(111)
+    correctas = puntos
+    incorrectas = len(preguntas) - puntos
+    eje.barh(["Resultado"], [correctas], color="#55BDB6",
+             label="Correctas", height=0.42)
+    eje.barh(["Resultado"], [incorrectas], left=[correctas],
+             color="#F2A8CB", label="Por mejorar", height=0.42)
+    eje.set_xlim(0, len(preguntas))
+    eje.set_xticks(range(0, len(preguntas) + 1, 2))
+    eje.set_yticks([])
+    eje.set_facecolor("#FFFEF8")
+    figura.patch.set_facecolor("#FFFEF8")
+    eje.spines["top"].set_visible(False)
+    eje.spines["right"].set_visible(False)
+    eje.spines["left"].set_visible(False)
+    eje.spines["bottom"].set_color("#E9DDE2")
+    eje.tick_params(axis="x", colors="#7D8792", labelsize=8)
+    eje.legend(loc="upper center", bbox_to_anchor=(0.5, 1.42),
+               ncol=2, frameon=False, fontsize=8)
+    figura.tight_layout(pad=1.2)
+    grafica = FigureCanvasTkAgg(figura, master=contenedor)
+    grafica.draw()
+    grafica.get_tk_widget().pack(pady=3)
+
+
 def mostrar_resultado_final():
     limpiar_pantalla()
     crear_fondo()
-
     contenedor = crear_contenedor()
+    porcentaje = puntos / len(preguntas) * 100
+    aprobado = puntos >= 6
 
-    if puntos >= 6:
-        titulo = "¡FELICIDADES!"
-        color = VERDE
-        nombre_imagen = "aprobado.png"
+    crear_encabezado(contenedor, "TU RESUMEN FINAL")
+    if aprobado:
+        crear_titulo(contenedor, "¡FELICIDADES!", 38, VERDE)
         mensaje = "¡Excelente trabajo! Has demostrado tus conocimientos sobre el medio ambiente."
+        nombre_imagen = "aprobado.png"
+        color_tarjeta = VERDE_CLARO
     else:
-        titulo = "¡PUEDES HACERLO MEJOR!"
-        color = "#E45B82"
+        crear_titulo(contenedor, "¡SIGUE APRENDIENDO!", 34, ROSA_OSCURO)
+        mensaje = "Cada intento es una oportunidad para aprender y mejorar. ¡Puedes volver a intentarlo!"
         nombre_imagen = "desaprobado.png"
-        mensaje = "Sigue aprendiendo y vuelve a intentarlo. Cada respuesta es una oportunidad para mejorar."
-
-    crear_titulo(contenedor, titulo, 34, color)
-
-    tk.Label(
-        contenedor,
-        text=f"Obtuviste {puntos} de {len(preguntas)} puntos",
-        font=("Arial Rounded MT Bold", 25, "bold"),
-        fg=AZUL,
-        bg=FONDO
-    ).pack(pady=12)
+        color_tarjeta = ROSA_CLARO
 
     crear_tarjeta(
         contenedor,
-        mensaje,
-        17,
-        VERDE
+        f"{puntos} de {len(preguntas)} respuestas correctas  •  {porcentaje:.0f}%",
+        22, AZUL_OSCURO, PANEL
     )
+    crear_tarjeta(contenedor, mensaje, 15, VERDE, color_tarjeta, 15)
+    mostrar_imagen(contenedor, nombre_imagen, 180, 125)
+    mostrar_grafica(contenedor)
 
-    imagen = cargar_imagen(nombre_imagen, 260, 200)
-    imagenes_tk["final"] = imagen
+    botones = ctk.CTkFrame(contenedor, fg_color="transparent")
+    botones.pack(pady=3)
+    crear_boton(botones, "VOLVER A JUGAR", reintentar, 230)
+    crear_boton(botones, "SALIR", ventana.destroy, 230,
+                color="#DDECF8", texto_color=AZUL_OSCURO)
 
-    tk.Label(
-        contenedor,
-        image=imagen,
-        bg=FONDO
-    ).pack(pady=8)
-
-    crear_boton(
-        contenedor,
-        "VOLVER A INTENTAR",
-        reintentar,
-        30
-    )
-
-    crear_boton(
-        contenedor,
-        "SALIR",
-        ventana.destroy,
-        30
-    )
 
 def reintentar():
     global numero_pregunta, puntos
-
     numero_pregunta = 0
     puntos = 0
-
     mostrar_inicio()
 
-mostrar_inicio()
 
+def mostrar_inicio():
+    limpiar_pantalla()
+    crear_fondo()
+    contenedor = crear_contenedor()
+    crear_encabezado(contenedor, "APRENDE • RECICLA • CUIDA")
+
+    ctk.CTkLabel(
+        contenedor, text="✿", text_color=ROSA_OSCURO,
+        font=("Arial", 42, "bold")
+    ).pack(pady=(10, 0))
+    crear_titulo(contenedor, "ECOQUIZ", 58, AZUL)
+
+    ctk.CTkLabel(
+        contenedor, text="APRENDE JUGANDO", text_color=VERDE,
+        font=("Arial", 20, "bold"), fg_color=VERDE_CLARO,
+        corner_radius=18, padx=25, pady=10
+    ).pack(pady=8)
+
+    crear_tarjeta(
+        contenedor,
+        "Pequeñas acciones pueden generar grandes cambios. "
+        "Responde 10 preguntas y demuestra cuánto sabes sobre "
+        "el cuidado del medio ambiente.",
+        17, TEXTO, PANEL, 24
+    )
+
+    ctk.CTkLabel(
+        contenedor, text="¿LISTO PARA EL RETO?",
+        text_color=ROSA_OSCURO, font=("Arial", 17, "bold")
+    ).pack(pady=(16, 7))
+    crear_boton(contenedor, "COMENZAR  →", iniciar, 320)
+    ctk.CTkLabel(
+        contenedor, text="RECICLA  •  REUTILIZA  •  REDUCE",
+        text_color=AZUL, font=("Arial", 11, "bold")
+    ).pack(pady=14)
+
+
+mostrar_inicio()
 ventana.mainloop()
