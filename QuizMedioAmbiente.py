@@ -95,8 +95,18 @@ def crear_fondo():
 
 
 def crear_contenedor():
-    contenedor = ctk.CTkFrame(ventana, fg_color="transparent", corner_radius=0)
-    contenedor.place(relx=0.5, rely=0.5, anchor="center", relwidth=0.84, relheight=0.88)
+    contenedor = ctk.CTkScrollableFrame(
+        ventana,
+        fg_color="transparent",
+        corner_radius=0
+    )
+    contenedor.place(
+        relx=0.5,
+        rely=0.5,
+        anchor="center",
+        relwidth=0.88,
+        relheight=0.92
+    )
     return contenedor
 
 
@@ -154,18 +164,13 @@ def mostrar_imagen(contenedor, nombre, ancho_max, alto_max):
 
 
 def mostrar_imagen_pregunta(contenedor, numero):
-    espacio = ctk.CTkFrame(
-        contenedor,
-        fg_color="transparent",
-        height=125,
-        corner_radius=14
-    )
-    espacio.pack(fill="x", padx=35, pady=(3, 7))
-    espacio.pack_propagate(False)
-
     ruta_imagen = None
+
     for extension in (".jpg", ".jpeg", ".png", ".webp"):
-        posible = os.path.join(CARPETA_IMAGENES, f"pregunta{numero}{extension}")
+        posible = os.path.join(
+            CARPETA_IMAGENES,
+            f"pregunta{numero}{extension}"
+        )
         if os.path.isfile(posible):
             ruta_imagen = posible
             break
@@ -173,17 +178,27 @@ def mostrar_imagen_pregunta(contenedor, numero):
     if ruta_imagen:
         try:
             imagen = Image.open(ruta_imagen).convert("RGBA")
-            imagen.thumbnail((500, 115), Image.Resampling.LANCZOS)
+            imagen.thumbnail((760, 300), Image.Resampling.LANCZOS)
+
             imagen_tk = ctk.CTkImage(
                 light_image=imagen,
                 dark_image=imagen,
                 size=imagen.size
             )
-            etiqueta = ctk.CTkLabel(espacio, text="", image=imagen_tk)
-            etiqueta.pack(expand=True)
+
+            ctk.CTkLabel(
+                contenedor,
+                text="",
+                image=imagen_tk
+            ).pack(pady=(12, 18))
+
             imagenes_tk[f"pregunta_{numero}"] = imagen_tk
+
         except Exception as error:
-            print(f"No se pudo cargar la imagen de la pregunta {numero}: {error}")
+            print(
+                f"No se pudo cargar la imagen de la pregunta "
+                f"{numero}: {error}"
+            )
 
 
 def crear_barra_progreso(contenedor, progreso):
@@ -333,7 +348,6 @@ def mostrar_pregunta():
     crear_titulo(contenedor, f"PREGUNTA {numero_pregunta + 1:02d}", 31, AZUL)
     crear_barra_progreso(contenedor, numero_pregunta / len(preguntas))
     crear_tarjeta(contenedor, datos["pregunta"], 21, AZUL_OSCURO, PANEL, 22)
-    mostrar_imagen_pregunta(contenedor, numero_pregunta + 1)
 
     ctk.CTkLabel(
         contenedor, text="ELIGE UNA RESPUESTA", text_color=VERDE,
@@ -360,6 +374,8 @@ def mostrar_pregunta():
         text_color=VERDE, font=("Arial", 13, "bold")
     ).pack(pady=8)
 
+    mostrar_imagen_pregunta(contenedor, numero_pregunta + 1)
+
 
 def verificar(respuesta):
     global puntos, respuesta_bloqueada
@@ -380,7 +396,7 @@ def verificar(respuesta):
         crear_titulo(contenedor, "¡MUY BIEN!", 39, VERDE)
         crear_tarjeta(contenedor, "Tu respuesta es correcta. ¡Sigue así!",
                       18, VERDE, VERDE_CLARO)
-        mostrar_imagen(contenedor, "correcto.png", 180, 145)
+        nombre_imagen_resultado = "correcto.png"
     else:
         crear_titulo(contenedor, "¡CASI LO LOGRAS!", 36, ROSA_OSCURO)
         respuesta_correcta = next(
@@ -389,13 +405,14 @@ def verificar(respuesta):
         )
         crear_tarjeta(contenedor, f"Respuesta correcta: {respuesta_correcta}",
                       17, AZUL_OSCURO, ROSA_CLARO)
-        mostrar_imagen(contenedor, "incorrecto.png", 165, 135)
+        nombre_imagen_resultado = "incorrecto.png"
 
     ctk.CTkLabel(
         contenedor, text="¿SABÍAS QUE?", text_color=VERDE,
         font=("Arial", 19, "bold")
     ).pack(pady=(6, 2))
     crear_tarjeta(contenedor, datos["dato"], 15, TEXTO, PANEL, 18)
+    mostrar_imagen(contenedor, nombre_imagen_resultado, 600, 340)
     crear_boton(contenedor, "CONTINUAR  →", siguiente_pregunta, 280)
 
 
@@ -462,7 +479,7 @@ def mostrar_resultado_final():
         22, AZUL_OSCURO, PANEL
     )
     crear_tarjeta(contenedor, mensaje, 15, VERDE, color_tarjeta, 15)
-    mostrar_imagen(contenedor, nombre_imagen, 180, 125)
+    mostrar_imagen(contenedor, nombre_imagen, 600, 340)
     mostrar_grafica(contenedor)
 
     botones = ctk.CTkFrame(contenedor, fg_color="transparent")
