@@ -35,18 +35,18 @@ alto = min(780, max(650, alto_pantalla - 100))
 ventana.geometry(f"{ancho}x{alto}")
 ventana.minsize(800, 620)
 
-FONDO = "#FFF4CF"
-PANEL = "#FFFEF8"
-AZUL = "#347FC4"
-AZUL_OSCURO = "#285F91"
-VERDE = "#438C68"
-VERDE_CLARO = "#E0F2DF"
-ROSA = "#F2A8CB"
-ROSA_OSCURO = "#D979A8"
-ROSA_CLARO = "#FCE4EF"
-TURQUESA = "#55BDB6"
-TEXTO = "#3D4654"
-BORDE = "#F2D7E3"
+FONDO = "#FFF2B8"
+PANEL = "#FFFDF4"
+AZUL = "#459FEA"
+AZUL_OSCURO = "#347FC4"
+VERDE = "#48B979"
+VERDE_CLARO = "#D5F2C9"
+ROSA = "#ED91E9"
+ROSA_OSCURO = "#D978D5"
+ROSA_CLARO = "#F9D4E8"
+TURQUESA = "#8AF5E9"
+TEXTO = "#493B54"
+BORDE = "#F5B4D5"
 
 CARPETA_IMAGENES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "imagenes")
 imagenes_tk = {}
@@ -77,14 +77,14 @@ def crear_fondo():
     fondo = ctk.CTkFrame(ventana, fg_color=FONDO, corner_radius=0)
     fondo.place(relwidth=1, relheight=1)
     adornos = [
-        ("#F6C0D9", 0.015, 0.025, 0.12, 0.025),
-        ("#8ED8E1", 0.025, 0.055, 0.07, 0.015),
-        ("#F6C0D9", 0.865, 0.025, 0.12, 0.025),
-        ("#8ED8E1", 0.91, 0.055, 0.07, 0.015),
-        ("#F6C0D9", 0.015, 0.95, 0.12, 0.025),
-        ("#8ED8E1", 0.025, 0.92, 0.07, 0.015),
-        ("#F6C0D9", 0.865, 0.95, 0.12, 0.025),
-        ("#8ED8E1", 0.91, 0.92, 0.07, 0.015),
+        ("#F5B4D5", 0.015, 0.025, 0.12, 0.025),
+        ("#49B8F0", 0.025, 0.055, 0.07, 0.015),
+        ("#F5B4D5", 0.865, 0.025, 0.12, 0.025),
+        ("#49B8F0", 0.91, 0.055, 0.07, 0.015),
+        ("#F5B4D5", 0.015, 0.95, 0.12, 0.025),
+        ("#49B8F0", 0.025, 0.92, 0.07, 0.015),
+        ("#F5B4D5", 0.865, 0.95, 0.12, 0.025),
+        ("#49B8F0", 0.91, 0.92, 0.07, 0.015),
     ]
     for color, x, y, w, h in adornos:
         ctk.CTkFrame(
@@ -135,7 +135,7 @@ def crear_boton(contenedor, texto, comando, ancho_boton=300,
     boton = ctk.CTkButton(
         contenedor, text=texto, command=comando, width=ancho_boton,
         height=52, corner_radius=17, fg_color=color,
-        hover_color=ROSA_OSCURO, text_color=texto_color,
+        hover_color="#D978D5", text_color=texto_color,
         font=("Arial", 16, "bold"), border_width=0
     )
     boton.pack(pady=7)
@@ -150,6 +150,40 @@ def mostrar_imagen(contenedor, nombre, ancho_max, alto_max):
         imagenes_tk[nombre] = imagen
         return etiqueta
     return None
+
+
+
+def mostrar_imagen_pregunta(contenedor, numero):
+    espacio = ctk.CTkFrame(
+        contenedor,
+        fg_color="transparent",
+        height=125,
+        corner_radius=14
+    )
+    espacio.pack(fill="x", padx=35, pady=(3, 7))
+    espacio.pack_propagate(False)
+
+    ruta_imagen = None
+    for extension in (".jpg", ".jpeg", ".png", ".webp"):
+        posible = os.path.join(CARPETA_IMAGENES, f"pregunta{numero}{extension}")
+        if os.path.isfile(posible):
+            ruta_imagen = posible
+            break
+
+    if ruta_imagen:
+        try:
+            imagen = Image.open(ruta_imagen).convert("RGBA")
+            imagen.thumbnail((500, 115), Image.Resampling.LANCZOS)
+            imagen_tk = ctk.CTkImage(
+                light_image=imagen,
+                dark_image=imagen,
+                size=imagen.size
+            )
+            etiqueta = ctk.CTkLabel(espacio, text="", image=imagen_tk)
+            etiqueta.pack(expand=True)
+            imagenes_tk[f"pregunta_{numero}"] = imagen_tk
+        except Exception as error:
+            print(f"No se pudo cargar la imagen de la pregunta {numero}: {error}")
 
 
 def crear_barra_progreso(contenedor, progreso):
@@ -299,6 +333,7 @@ def mostrar_pregunta():
     crear_titulo(contenedor, f"PREGUNTA {numero_pregunta + 1:02d}", 31, AZUL)
     crear_barra_progreso(contenedor, numero_pregunta / len(preguntas))
     crear_tarjeta(contenedor, datos["pregunta"], 21, AZUL_OSCURO, PANEL, 22)
+    mostrar_imagen_pregunta(contenedor, numero_pregunta + 1)
 
     ctk.CTkLabel(
         contenedor, text="ELIGE UNA RESPUESTA", text_color=VERDE,
@@ -380,15 +415,15 @@ def mostrar_grafica(contenedor):
     eje = figura.add_subplot(111)
     correctas = puntos
     incorrectas = len(preguntas) - puntos
-    eje.barh(["Resultado"], [correctas], color="#55BDB6",
+    eje.barh(["Resultado"], [correctas], color="#8AF5E9",
              label="Correctas", height=0.42)
     eje.barh(["Resultado"], [incorrectas], left=[correctas],
-             color="#F2A8CB", label="Por mejorar", height=0.42)
+             color="#ED91E9", label="Por mejorar", height=0.42)
     eje.set_xlim(0, len(preguntas))
     eje.set_xticks(range(0, len(preguntas) + 1, 2))
     eje.set_yticks([])
-    eje.set_facecolor("#FFFEF8")
-    figura.patch.set_facecolor("#FFFEF8")
+    eje.set_facecolor("#FFFDF4")
+    figura.patch.set_facecolor("#FFFDF4")
     eje.spines["top"].set_visible(False)
     eje.spines["right"].set_visible(False)
     eje.spines["left"].set_visible(False)
@@ -434,7 +469,7 @@ def mostrar_resultado_final():
     botones.pack(pady=3)
     crear_boton(botones, "VOLVER A JUGAR", reintentar, 230)
     crear_boton(botones, "SALIR", ventana.destroy, 230,
-                color="#DDECF8", texto_color=AZUL_OSCURO)
+                color="#8AF5E9", texto_color=AZUL_OSCURO)
 
 
 def reintentar():
