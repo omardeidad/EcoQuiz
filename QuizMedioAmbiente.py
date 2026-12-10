@@ -30,10 +30,11 @@ except Exception:
     ancho_pantalla = ventana.winfo_screenwidth()
     alto_pantalla = ventana.winfo_screenheight()
 
-ancho = min(1120, max(850, ancho_pantalla - 80))
-alto = min(780, max(650, alto_pantalla - 100))
+# Ventana normal: el contenido se adapta al área disponible sin activar pantalla completa.
+ancho = min(1180, max(900, ancho_pantalla - 140))
+alto = min(820, max(680, alto_pantalla - 160))
 ventana.geometry(f"{ancho}x{alto}")
-ventana.minsize(800, 620)
+ventana.minsize(850, 650)
 
 FONDO = "#FFF2B8"
 PANEL = "#FFFDF4"
@@ -49,6 +50,7 @@ TEXTO = "#493B54"
 BORDE = "#F5B4D5"
 
 CARPETA_IMAGENES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "imagenes")
+print(f"Carpeta de imágenes: {CARPETA_IMAGENES}")
 imagenes_tk = {}
 numero_pregunta = 0
 puntos = 0
@@ -95,17 +97,13 @@ def crear_fondo():
 
 
 def crear_contenedor():
-    contenedor = ctk.CTkScrollableFrame(
-        ventana,
-        fg_color="transparent",
-        corner_radius=0
+    # Frame normal: elimina el scroll y ocupa casi toda la ventana.
+    contenedor = ctk.CTkFrame(
+        ventana, fg_color="transparent", corner_radius=0
     )
     contenedor.place(
-        relx=0.5,
-        rely=0.5,
-        anchor="center",
-        relwidth=0.88,
-        relheight=0.92
+        relx=0.5, rely=0.5, anchor="center",
+        relwidth=0.985, relheight=0.975
     )
     return contenedor
 
@@ -164,41 +162,41 @@ def mostrar_imagen(contenedor, nombre, ancho_max, alto_max):
 
 
 def mostrar_imagen_pregunta(contenedor, numero):
+    # Acepta pregunta1.jpg, pregunta 1.jpg y pregunta_1.jpg.
+    nombres = [f"pregunta{numero}", f"pregunta {numero}", f"pregunta_{numero}"]
+    extensiones = (".jpg", ".jpeg", ".JPG", ".JPEG", ".png", ".webp")
     ruta_imagen = None
 
-    for extension in (".jpg", ".jpeg", ".png", ".webp"):
-        posible = os.path.join(
-            CARPETA_IMAGENES,
-            f"pregunta{numero}{extension}"
-        )
-        if os.path.isfile(posible):
-            ruta_imagen = posible
+    for nombre in nombres:
+        for extension in extensiones:
+            posible = os.path.join(CARPETA_IMAGENES, nombre + extension)
+            if os.path.isfile(posible):
+                ruta_imagen = posible
+                break
+        if ruta_imagen:
             break
 
-    if ruta_imagen:
-        try:
-            imagen = Image.open(ruta_imagen).convert("RGBA")
-            imagen.thumbnail((760, 300), Image.Resampling.LANCZOS)
+    if not ruta_imagen:
+        print(f"No se encontró la imagen de la pregunta {numero}: {CARPETA_IMAGENES}")
+        return
 
-            imagen_tk = ctk.CTkImage(
-                light_image=imagen,
-                dark_image=imagen,
-                size=imagen.size
-            )
+    try:
+        imagen = Image.open(ruta_imagen).convert("RGB")
 
-            ctk.CTkLabel(
-                contenedor,
-                text="",
-                image=imagen_tk
-            ).pack(pady=(12, 18))
+        # Usa gran parte del ancho de la ventana y deja espacio para encabezado,
+        # pregunta, opciones y puntuación. Mantiene la proporción original.
+        ancho_max = max(700, int(ventana.winfo_width() * 0.78))
+        alto_max = max(150, int(ventana.winfo_height() * 0.27))
+        imagen.thumbnail((ancho_max, alto_max), Image.Resampling.LANCZOS)
 
-            imagenes_tk[f"pregunta_{numero}"] = imagen_tk
-
-        except Exception as error:
-            print(
-                f"No se pudo cargar la imagen de la pregunta "
-                f"{numero}: {error}"
-            )
+        imagen_tk = ctk.CTkImage(
+            light_image=imagen, dark_image=imagen, size=imagen.size
+        )
+        etiqueta = ctk.CTkLabel(contenedor, text="", image=imagen_tk)
+        etiqueta.pack(pady=(5, 2))
+        imagenes_tk[f"pregunta_{numero}"] = imagen_tk
+    except Exception as error:
+        print(f"No se pudo cargar la imagen de la pregunta {numero}: {error}")
 
 
 def crear_barra_progreso(contenedor, progreso):
@@ -345,17 +343,17 @@ def mostrar_pregunta():
     datos = preguntas[numero_pregunta]
 
     crear_encabezado(contenedor, "APRENDE • RECICLA • CUIDA")
-    crear_titulo(contenedor, f"PREGUNTA {numero_pregunta + 1:02d}", 31, AZUL)
+    crear_titulo(contenedor, f"PREGUNTA {numero_pregunta + 1:02d}", 29, AZUL)
     crear_barra_progreso(contenedor, numero_pregunta / len(preguntas))
-    crear_tarjeta(contenedor, datos["pregunta"], 21, AZUL_OSCURO, PANEL, 22)
+    crear_tarjeta(contenedor, datos["pregunta"], 20, AZUL_OSCURO, PANEL, 12)
 
     ctk.CTkLabel(
         contenedor, text="ELIGE UNA RESPUESTA", text_color=VERDE,
         font=("Arial", 14, "bold")
-    ).pack(pady=(5, 8))
+    ).pack(pady=(2, 5))
 
     zona_opciones = ctk.CTkFrame(contenedor, fg_color="transparent")
-    zona_opciones.pack(fill="x", padx=45)
+    zona_opciones.pack(fill="x", padx=8)
     letras = ["A", "B", "C", "D"]
 
     for indice, opcion in enumerate(datos["opciones"]):
@@ -364,15 +362,15 @@ def mostrar_pregunta():
         ctk.CTkButton(
             zona_opciones, text=opcion,
             command=lambda letra=letras[indice]: verificar(letra),
-            height=51, corner_radius=15, fg_color=color,
+            height=43, corner_radius=15, fg_color=color,
             hover_color="#F5C9DD", text_color=texto_color,
-            font=("Arial", 15, "bold"), anchor="center"
-        ).pack(fill="x", pady=5)
+            font=("Arial", 14, "bold"), anchor="center"
+        ).pack(fill="x", pady=3)
 
     ctk.CTkLabel(
         contenedor, text=f"⭐  Puntos obtenidos: {puntos}",
         text_color=VERDE, font=("Arial", 13, "bold")
-    ).pack(pady=8)
+    ).pack(pady=4)
 
     mostrar_imagen_pregunta(contenedor, numero_pregunta + 1)
 
@@ -412,7 +410,9 @@ def verificar(respuesta):
         font=("Arial", 19, "bold")
     ).pack(pady=(6, 2))
     crear_tarjeta(contenedor, datos["dato"], 15, TEXTO, PANEL, 18)
-    mostrar_imagen(contenedor, nombre_imagen_resultado, 600, 340)
+    mostrar_imagen(contenedor, nombre_imagen_resultado,
+                   int(ventana.winfo_screenwidth() * 0.55),
+                   int(ventana.winfo_screenheight() * 0.30))
     crear_boton(contenedor, "CONTINUAR  →", siguiente_pregunta, 280)
 
 
@@ -479,7 +479,9 @@ def mostrar_resultado_final():
         22, AZUL_OSCURO, PANEL
     )
     crear_tarjeta(contenedor, mensaje, 15, VERDE, color_tarjeta, 15)
-    mostrar_imagen(contenedor, nombre_imagen, 600, 340)
+    mostrar_imagen(contenedor, nombre_imagen,
+                   int(ventana.winfo_screenwidth() * 0.55),
+                   int(ventana.winfo_screenheight() * 0.30))
     mostrar_grafica(contenedor)
 
     botones = ctk.CTkFrame(contenedor, fg_color="transparent")
